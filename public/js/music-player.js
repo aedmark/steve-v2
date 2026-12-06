@@ -72,7 +72,18 @@ const ERROR_TEXT = {
   100: 'Video not found or private.',
   101: 'The uploader disabled embedded playback for this video.',
   150: 'The uploader disabled embedded playback for this video.',
+  153: 'YouTube rejected the embed referrer/origin.',
 };
+
+function formatPlayerError(code) {
+  const base = ERROR_TEXT[code] || 'YouTube playback hit an error.';
+  const withCode = code != null ? `${base} (error ${code})` : base;
+  if (typeof window !== 'undefined' && window.location?.hostname === '127.0.0.1' && (code === 101 || code === 150 || code === 153)) {
+    const port = window.location.port ? `:${window.location.port}` : '';
+    return `${withCode} Try opening the cockpit at http://localhost${port}/controls instead of 127.0.0.1.`;
+  }
+  return withCode;
+}
 
 export class CockpitMusicPlayer {
   constructor({ mountEl = null, onEnded = null, onStatus = null } = {}) {
@@ -108,26 +119,30 @@ export class CockpitMusicPlayer {
     try {
       const YT = await loadYouTubeApi();
       if (!YT || !this.mountEl || this.player) return;
-      const slot = document.createElement('div');
-      slot.className = 'tools-player-slot';
-      this.mountEl.replaceChildren(slot);
 
       const initial = this.pendingDeck;
       const origin = window.location?.origin;
-      const playerVars = {
-        autoplay: initial?.playing && !initial?.paused ? 1 : 0,
-        controls: 1,
-        rel: 0,
-        modestbranding: 1,
-        playsinline: 1,
-      };
-      if (origin && origin !== 'null') playerVars.origin = origin;
+      const params = new URLSearchParams({
+        enablejsapi: '1',
+        autoplay: initial?.playing && !initial?.paused ? '1' : '0',
+        controls: '1',
+        rel: '0',
+        playsinline: '1',
+      });
+      if (origin && origin !== 'null') params.set('origin', origin);
 
-      this.player = new YT.Player(slot, {
-        width: '100%',
-        height: '100%',
-        videoId: initial?.playing || undefined,
-        playerVars,
+      const iframe = document.createElement('iframe');
+      iframe.id = 'tools-yt-iframe';
+      iframe.className = 'tools-player-slot';
+      iframe.title = 'YouTube music player';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(initial.playing)}?${params.toString()}`;
+      this.mountEl.replaceChildren(iframe);
+
+      this.player = new YT.Player(iframe, {
         events: {
           onReady: () => {
             this.ready = true;
@@ -149,7 +164,7 @@ export class CockpitMusicPlayer {
           },
           onError: (event) => {
             if (typeof this.onStatus === 'function') {
-              this.onStatus(ERROR_TEXT[event?.data] || 'YouTube playback hit an error.');
+              this.onStatus(formatPlayerError(event?.data));
             }
           },
         },
