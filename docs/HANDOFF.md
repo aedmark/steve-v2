@@ -4,7 +4,7 @@ Start with the [agent instructions](../AGENTS.md). See also the [roadmap](../ROA
 
 ## Current state
 
-Last updated: 2026-12-05. Checkout `main` at `87b7b20` with local voice and documentation work, Dream Theater controls, playback receipts, recall rehearsal, failed-turn recovery, and the stage listening beat in the working tree.
+Last updated: 2026-12-05. Checkout `main` at `2d74433` with Step 4 of Steve's tools (cockpit YouTube IFrame music deck, boundary attestation card, and receipt undo) added in the working tree.
 
 The agent docs use the base Manifold layout. The maintainer confirmed OpenAI clip voice is sufficient for chat. A custom VoxCPM2 voice is optional, and the maintainer can choose a reference later. The Vulkan engine and weights are installed on this Linux machine.
 
@@ -24,6 +24,10 @@ Full Dream Theater creation and stage playback in a browser remain unverified fo
 P1-01 applies if the maintainer chooses a custom voice. The [voice setup](../README.md#run-steve) describes how to enable it.
 
 ## Session log
+
+### Session 5: 2026-12-05: Cockpit music deck, boundary attestation, and receipt undo
+
+Implemented Step 4 from [steve-tools.md](../notes/steve-tools.md). Added a cockpit-side YouTube IFrame player (`public/js/music-player.js`) synced to `player.deck` with transport, queue, volume, equalizer motion, and chat-turn refresh, plus the compiled boundary attestation card and one-click **Undo** on reversible tool receipts (`/api/tools/deck` and `/api/tools/undo`). Music remains off `/stage` by construction. Live YouTube IFrame playback in a browser remains to be checked interactively by the operator.
 
 ### Session 4: 2026-12-05: Add an onstage listening beat
 
