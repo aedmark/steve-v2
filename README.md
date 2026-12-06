@@ -13,6 +13,10 @@ npm start
 
 On Windows, `Start Steve.bat` starts the server and opens both views.
 
+With an OpenAI API key, Steve can speak completed chat replies using OpenAI clip voice. Set `STEVE_VOICE_ENGINE=clip` to select it directly. Steve also uses it for chat when the local engine is unavailable.
+
+For optional local streaming voice and Dream Theater narration on Vulkan, set `STEVE_VOICE_ENGINE=vox` and `STEVE_VOICE_BACKEND=vulkan` in `.env.local`, then restart Steve. VoxCPM2 needs a Vulkan-enabled audio.cpp server in `~/.unsloth/audio.cpp`, its model weights in the Hugging Face cache, and a reference recording you choose and have permission to use at `data/voices/steve_catgirl_ref.wav`. Omitting `STEVE_VOICE_BACKEND` selects CUDA.
+
 | Open | What it’s for |
 | --- | --- |
 | [Cockpit](http://127.0.0.1:3737/controls) | Chat, starters, reaction rehearsal, memory, identity, dreams, turn review, and Steve's tools |
@@ -22,15 +26,15 @@ On Windows, `Start Steve.bat` starts the server and opens both views.
 
 1. In **Starters**, choose **Ask a question** or **Defend a position**.
 2. Go to **Chat** and click **Draw**. Steve opens in character. Type a reply to keep talking or change the subject.
-3. On the stage, click **Enable Steve audio** to hear him. His voice streams phrase by phrase while he writes, and his gestures land on the sentence he is saying.
+3. On the stage, click **Enable Steve audio** to hear him. Local VoxCPM2 streams phrases as he writes and times gestures to the spoken sentences. OpenAI clip voice speaks once the reply is complete.
 4. Click the reaction on a reply to see what Steve picked up on, what he recalled, and which cues the stage played.
 5. Open **Dreams**, pick a dream, and press **▶ Play on stage**. He tells it to chat while the slideshow plays in the bottom third.
 
 ## How it works
 
-Each activity gives Steve something to do while the same conversation and identity carry forward. A turn appraises the moment, recalls useful memories, streams dialogue, and sends validated gestures to the stage. His voice is recorded locally with VoxCPM2 as he writes. His primary reaction guides his face, voice tone and mood.
+Each activity gives Steve something to do while the same conversation and identity carry forward. A turn appraises the moment, recalls useful memories, streams dialogue, and sends validated gestures to the stage. His primary reaction guides his face, local voice tone, and mood.
 
-Every 5 reviewed conversations, **consolidation** runs. It snapshots his memory first, finds memories about Steve himself, links related memories, writes one dream, and proposes identity notes for review. Every consolidation dream becomes a **Dream Theater** show. GPT writes four scenes with his lines, feelings and gestures, then the image model paints a wide shot and a close-up for each scene while Steve’s voice records the narration.
+Every 5 reviewed conversations, **consolidation** runs. It snapshots his memory first, finds memories about Steve himself, links related memories, writes one dream, and proposes identity notes for review. Every consolidation dream becomes a **Dream Theater** show. GPT writes four scenes with his lines, feelings and gestures, then the image model paints a wide shot and a close-up for each scene. Dream Theater records narration when the local voice engine is ready.
 
 The cockpit and stage sparkle: mood-tinted glitter, a cursor trail, and bursts when things happen. Set the level, or turn it off, in Settings.
 
@@ -39,6 +43,7 @@ Steve can also use **tools** — web search now, with a music player and YouTube
 ## Project details
 
 - [Detailed features and current status](FEATURES.md)
+- [Documentation map](docs/README.md)
 - [Project notes and handoffs](notes/README.md)
 - [Guide for coding agents](AGENTS.md)
 
